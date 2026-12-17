@@ -1,6 +1,8 @@
 # ue2godot
 
-![Drawing: a house that looks the same in both engines gets pass, a tree whose brown trunk turned green gets fail](docs/banner.svg)
+![A small village scene in Godot, built from models that were converted from Unreal](docs/scene.jpg)
+
+*Rendered in Godot 4. Every house, tree, rock and plant here was converted from Unreal with this tool; the ground, sky and light were added in Godot. It is not perfect: the birches only got a `warn`, because their leaves were orange and yellow in Unreal.*
 
 [![tests](https://github.com/prachyaprapawat/ue2godot/actions/workflows/tests.yml/badge.svg)](https://github.com/prachyaprapawat/ue2godot/actions/workflows/tests.yml) [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
@@ -12,11 +14,13 @@ Each converted mesh is photographed in Unreal and in Godot from the same four an
 python ue2godot.py --content /Game/MyPack --limit 10
 ```
 
+![Four models, in Unreal above and in Godot below: two whole houses, a cliff and mushrooms. They look nearly the same and all got pass](docs/compare-good.jpg)
+
+*These are the real pictures the tool compares: plain colour, no lighting.*
+
 > **Early version (0.1).** It already saves me a lot of checking, but it has known problems and they are all listed here. Please read [what works and what does not](#what-works-and-what-does-not) first.
 
 **Contents:** [The problem](#the-problem) · [How it works](#how-it-works) · [What works](#what-works-and-what-does-not) · [Our own test](#our-own-test) · [Try it](#try-it) · [Plans](#plans) · [Help](#help-and-bug-reports) · [ภาษาไทย](#ภาษาไทย)
-
-*The picture above is a drawing of the idea. No models from any asset pack are included in this repository.*
 
 ## The problem
 
@@ -69,7 +73,7 @@ The export itself is done by **Epic's own glTF exporter**, which is good at its 
 
 Other things we know about:
 
-- **Files are big.** Meshes do not share textures, every file carries its own: about 30 to 40 MB on average in our test and up to 135 MB. Use `--size-opaque` and `--size-masked` to shrink them.
+- **Files are big.** Meshes do not share textures, every file carries its own: about 30 to 40 MB on average in our test of single parts, and **200 to 530 MB for a whole house** made of many materials. This is the next big thing to fix after trees. Until then, use `--size-opaque` and `--size-masked` to shrink them.
 - **Baked occlusion is removed by default.** In our tests it left black patches on wood and stone. `--keep-ao` keeps it.
 - **Very small meshes are hard to score.** A flower a few pixels wide can get `fail` for its shape although it looks fine. Look at the picture before you throw it away.
 - **Black in Unreal too?** Some meshes are black on their own because their colour comes from the level. If such a mesh would pass, it gets a `warn` with that reason instead.
@@ -87,7 +91,11 @@ Randomly picked meshes from two stylised asset packs, with the default settings 
 | Mostly village parts: walls, roofs, furniture, fences, bridges | 30 | 26 | 4 | 0 |
 | Nature: trees, grass, flowers | 24 | 8 | 7 | 9 |
 
+![Four trees, in Unreal above and in Godot below. Two brown trunks turned green, and two orange and yellow trees became one flat yellow](docs/compare-trees.jpg)
+
 In short: **buildings and props go well, trees are the weak spot.** Seven of the nine fails are elm and oak trees whose brown trunks turned green. The other two are tiny flowers that look right but are only a few pixels wide in the picture. The birches got a `warn` because their orange-to-yellow leaves became one flat yellow.
+
+I also converted seven whole houses from the village set. All seven got `pass`, but the files are very big (207 to 526 MB each).
 
 Two packs is a small test. Yours may do better or worse, so try a few meshes first.
 
@@ -145,21 +153,22 @@ Colour difference is CIEDE2000, where about 2 is hard to notice. "Worst spot" is
 
 ## Plans
 
-Trees come first, because that is where the tool fails most. The full list with the reasons is in [ROADMAP.md](ROADMAP.md).
+**The goal:** point the tool at an asset pack, come back later, and find a folder of Godot models you can trust, plus a short list of the few that still need a human.
 
-| Version | Goal |
-|---|---|
-| **0.2** | Fix green tree trunks, keep the colour variation of leaves, score tiny meshes fairly |
-| **0.3** | Smaller files, skip models that are already converted |
-| **0.4** | Simple replacements for water and glass, collision shapes |
-| **0.5** | Tested on more Unreal and Godot versions |
-| **Later** | Place converted models the way they were placed in an Unreal level |
+| Version | Theme | Done when | Status |
+|---|---|---|---|
+| **0.1** | Know what broke | Every mesh gets a score and a reason | ✅ Released |
+| **0.2** | Trees you can use | No tree in our test fails because of its trunk | 🔨 Next |
+| **0.3** | A whole pack in one go | 500 meshes can be stopped and continued, single parts under 10 MB and houses under 50 MB | 📋 Planned |
+| **0.4** | Ready for a game | A house with glass windows works in a level, with collision | 📋 Planned |
+| **0.5** | Works on your computer too | Several Unreal and Godot versions really tested | 📋 Planned |
+| **1.0** | The whole scene | Models stand where they stood in the Unreal level | 💭 Idea |
 
-There are no dates, because I work on this next to my own game. If something here matters to you, say so in an issue. It really does change the order.
+For each version, the **[roadmap](ROADMAP.md)** explains the problem, what I already found out and how I plan to fix it. There are no dates, because I build this next to my own game. If something here matters to you, say so in an issue. It really does change the order.
 
 ## Please check the licence of your models
 
-This repository contains no models. Being able to convert a model does not mean you are allowed to use it outside Unreal. Some asset licences only allow use in Unreal Engine, so please read the licence of each pack first.
+This repository contains no models, only small pictures of test results. The models in the pictures belong to the artists who made them. Being able to convert a model does not mean you are allowed to use it outside Unreal. Some asset licences only allow use in Unreal Engine, so please read the licence of each pack first.
 
 ## Help and bug reports
 
@@ -202,12 +211,12 @@ This tool does not read Unity projects. Have a look at [Unidot Importer](https:/
 - **ส่วนใหญ่ได้:** หินและหน้าผา
 - **ได้บ้างไม่ได้บ้าง:** ใบไม้ หญ้า พุ่มไม้ (ส่วนใหญ่ทรงยังอยู่ แต่สีที่ไล่เฉดอาจหาย)
 - **มักเพี้ยน:** ลำต้นไม้ที่มีชั้นมอสหรือหิมะ และโมเดลชิ้นใหญ่มากที่ภาพอาจเบลอ
-- **ไฟล์ค่อนข้างใหญ่:** แต่ละชิ้นมีภาพผิวของตัวเอง ที่ลองมาเฉลี่ยราว 30-40 MB ใหญ่สุด 135 MB ลดได้ด้วย `--size-opaque` และ `--size-masked`
+- **ไฟล์ค่อนข้างใหญ่:** แต่ละชิ้นมีภาพผิวของตัวเอง ชิ้นส่วนเดี่ยวเฉลี่ยราว 30-40 MB แต่บ้านทั้งหลังที่มีหลายวัสดุใหญ่ถึง 200-530 MB ตอนนี้ลดได้ด้วย `--size-opaque` และ `--size-masked`
 - **ชิ้นจิ๋วมาก** เช่น ดอกไม้เล็กๆ อาจขึ้นว่าพังทั้งที่ดูดี ดูภาพประกอบก่อนทิ้งนะครับ
 - **ข้ามให้เลย:** น้ำ กระจก และของโปร่งใส ถ้ามีวัสดุแบบนี้แม้ส่วนเดียวก็ข้ามทั้งชิ้น (ส่วนนี้ยังไม่ได้ลองกับโมเดลจริง)
 - **ยังไม่รองรับ:** ตัวละครมีกระดูก แอนิเมชัน ฉากทั้งฉาก Blueprint เอฟเฟกต์ และเสียง
 
-**ผลที่ลองเอง:** ชุดหมู่บ้าน 30 ชิ้น ผ่าน 26 พอใช้ 4 พัง 0 ส่วนชุดธรรมชาติ 24 ชิ้น ผ่าน 8 พอใช้ 7 พัง 9 ที่พังส่วนใหญ่คือต้นเอล์มกับต้นโอ๊กที่ลำต้นสีน้ำตาลกลายเป็นสีเขียว
+**ผลที่ลองเอง:** ชุดหมู่บ้าน 30 ชิ้น ผ่าน 26 พอใช้ 4 พัง 0 ส่วนชุดธรรมชาติ 24 ชิ้น ผ่าน 8 พอใช้ 7 พัง 9 ที่พังส่วนใหญ่คือต้นเอล์มกับต้นโอ๊กที่ลำต้นสีน้ำตาลกลายเป็นสีเขียว ลองบ้านทั้งหลังเพิ่มอีก 7 หลัง ผ่านทั้งหมด แต่ไฟล์ใหญ่มาก
 
 ตอนนี้เป็นรุ่นทดลอง ทดสอบบน Windows, Unreal 5.8 และ Godot 4.7.2 เท่านั้น แนะนำให้ลอง `--limit 10` ก่อน และอย่าลืมดูใบอนุญาตของโมเดลด้วยว่าให้ใช้นอก Unreal ได้ไหมครับ
 
@@ -224,10 +233,15 @@ This tool does not read Unity projects. Have a look at [Unidot Importer](https:/
 
 ### แผนพัฒนาต่อ
 
-- **0.2** แก้ลำต้นไม้ที่กลายเป็นสีเขียว เก็บสีไล่เฉดของใบไม้ และให้คะแนนชิ้นจิ๋วให้แฟร์ขึ้น
-- **0.3** ทำไฟล์ให้เล็กลง และข้ามชิ้นที่แปลงไปแล้ว
-- **0.4** ใส่วัสดุแบบง่ายแทนน้ำกับกระจก และทำตัวกันชน (collision)
-- **0.5** ทดสอบกับ Unreal และ Godot หลายรุ่นขึ้น
-- **หลังจากนั้น** วางโมเดลตามตำแหน่งเดิมในฉากของ Unreal
+**เป้าหมาย:** ชี้ไปที่ชุดโมเดลของ Unreal แล้วได้โมเดลที่ใช้ใน Godot ได้จริงกลับมาทั้งโฟลเดอร์ เหลือแค่ไม่กี่ชิ้นที่ต้องดูเอง
 
-อยากได้อันไหนก่อน เปิด issue มาบอกได้เลยครับ พิมพ์ไทยได้
+| รุ่น | เรื่องหลัก | ถือว่าเสร็จเมื่อ | สถานะ |
+|---|---|---|---|
+| **0.1** | รู้ว่าชิ้นไหนพัง | ทุกชิ้นมีคะแนนและเหตุผล | ✅ ออกแล้ว |
+| **0.2** | ต้นไม้ใช้ได้จริง | ไม่มีต้นไหนในชุดทดสอบพังเพราะลำต้น | 🔨 กำลังจะทำ |
+| **0.3** | แปลงทั้งชุดรวดเดียว | หยุดกลางทางแล้วทำต่อได้ที่ 500 ชิ้น ชิ้นเดี่ยวเฉลี่ยไม่เกิน 10 MB บ้านไม่เกิน 50 MB | 📋 วางแผนไว้ |
+| **0.4** | พร้อมใช้ในเกม | บ้านที่มีกระจกมองทะลุได้ และเดินชนกำแพงได้ | 📋 วางแผนไว้ |
+| **0.5** | ใช้ได้กับเครื่องคนอื่น | ทดสอบจริงกับ Unreal และ Godot หลายรุ่น | 📋 วางแผนไว้ |
+| **1.0** | ยกมาทั้งฉาก | โมเดลวางอยู่ตำแหน่งเดิมเหมือนใน Unreal | 💭 ไอเดีย |
+
+รายละเอียดว่าแต่ละรุ่นแก้ปัญหาอะไรและจะแก้ยังไง อยู่ใน [ROADMAP.md](ROADMAP.md) (ภาษาอังกฤษ) อยากได้อันไหนก่อน เปิด issue มาบอกได้เลยครับ พิมพ์ไทยได้
