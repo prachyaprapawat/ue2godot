@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.venv/
+.godot/
+
+# your own paths and keys
+config.json
+.env
+.env.*
+
+# results: can hold private paths and models you are not allowed to share
+out/
+*.log
+job.json
+manifest.json
+render.json
+report.json
+report.html
+*.glb
+*.gltf
+*.uasset
+*.umap
