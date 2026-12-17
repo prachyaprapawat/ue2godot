@@ -1,0 +1,22 @@
+; Throwaway project used only to render the comparison pictures.
+config_version=5
+
+[application]
+
+config/name="ue2godot-check"
+
+[display]
+
+window/size/viewport_width=320
+window/size/viewport_height=180
+
+[importer_defaults]
+
+scene={
+"meshes/generate_lods": false
+}
+
+[rendering]
+
+textures/default_filters/anisotropic_filtering_level=3
+mesh_lod/lod_change/threshold_pixels=0.0
